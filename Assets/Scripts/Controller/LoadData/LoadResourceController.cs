@@ -12,6 +12,12 @@ namespace Controller.LoadData
     {
         private Dictionary<string, Object> _resourceCache = new Dictionary<string, Object>();
 
+        private PlayerData _cachedPlayerData;
+        private BulletPlayerData _cachedBulletPlayerData;
+        private ArcData _cachedArcData;
+        private EnemyData _cachedEnemyData;
+        private GamePlayData _cachedGamePlayData;
+
         #region LoadMethod
 
         private T Load<T>(string path, string fileName) where T : Object
@@ -59,32 +65,47 @@ namespace Controller.LoadData
 
         public PlayerData LoadPlayerData()
         {
-            var playerData = LoadSheetData().Content.playerData[0];
-            return playerData;
+            if (_cachedPlayerData == null)
+            {
+                _cachedPlayerData = LoadSheetData().Content.playerData[0];
+            }
+            return _cachedPlayerData;
         }
 
         public BulletPlayerData LoadBulletPlayerData()
         {
-            var playerBulletData = LoadSheetData().Content.bulletPlayerData[0];
-            return playerBulletData;
+            if (_cachedBulletPlayerData == null)
+            {
+                _cachedBulletPlayerData = LoadSheetData().Content.bulletPlayerData[0];
+            }
+            return _cachedBulletPlayerData;
         }
 
         public ArcData LoadArcData()
         {
-            var playerArcData = LoadSheetData().Content.arcData[0];
-            return playerArcData;
+            if (_cachedArcData == null)
+            {
+                _cachedArcData = LoadSheetData().Content.arcData[0];
+            }
+            return _cachedArcData;
         }
 
         public EnemyData LoadEnemyData()
         {
-            var enemyData = LoadSheetData().Content.enemyData[0];
-            return enemyData;
+            if (_cachedEnemyData == null)
+            {
+                _cachedEnemyData = LoadSheetData().Content.enemyData[0];
+            }
+            return _cachedEnemyData;
         }
 
         public GamePlayData LoadGamePlayData()
         {
-            var gamePlayData = LoadSheetData().Content.gamePlayData[0];
-            return gamePlayData;
+            if (_cachedGamePlayData == null)
+            {
+                _cachedGamePlayData = LoadSheetData().Content.gamePlayData[0];
+            }
+            return _cachedGamePlayData;
         }
 
         #endregion

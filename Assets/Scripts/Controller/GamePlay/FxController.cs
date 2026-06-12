@@ -8,6 +8,7 @@ public class FxController : MonoBehaviour
     [SerializeField]
     private float _timeScale;
     private ParticleSystem _particleSystem;
+    private Coroutine _lifeCycleCoroutine;
 
     private void Awake()
     {
@@ -16,13 +17,29 @@ public class FxController : MonoBehaviour
 
     private void OnEnable()
     {
-        Invoke("StopEmission", _timeScale);
+        _lifeCycleCoroutine = StartCoroutine(LifeCycleCoroutine());
+    }
+
+    private void OnDisable()
+    {
+        if (_lifeCycleCoroutine != null)
+        {
+            StopCoroutine(_lifeCycleCoroutine);
+            _lifeCycleCoroutine = null;
+        }
+    }
+
+    private IEnumerator LifeCycleCoroutine()
+    {
+        yield return new WaitForSeconds(_timeScale);
+        StopEmission();
+        yield return new WaitForSeconds(_timeScale);
+        CollectPool();
     }
 
     private void StopEmission()
     {
         _particleSystem.Stop();
-        Invoke("CollectPool", _timeScale);
     }
 
     private void CollectPool()

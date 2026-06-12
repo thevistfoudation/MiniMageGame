@@ -11,12 +11,14 @@ public class EnemyController : CharacterController
     private float _hp;
     private float _maxhp; 
     private MMF_Player _myPlayer;
+    private MMF_FloatingText _floatingText;
     [SerializeField] private HpController _hpController;
 
     private void Awake()
     {
         _enemyData = LoadResourceController.Instance.LoadEnemyData();
         _myPlayer = this.gameObject.GetComponent<MMF_Player>();
+        _floatingText = _myPlayer.GetFeedbackOfType<MMF_FloatingText>();
     }
 
     private void OnEnable()
@@ -43,8 +45,7 @@ public class EnemyController : CharacterController
 
     private void Update()
     {
-        var distance = Vector3.Distance(pos, gameObject.transform.position);
-        if (distance <= 0.5f)
+        if ((pos - transform.position).sqrMagnitude <= 0.25f)
         {
             var x = Random.Range(-10, 10);
             var y = Random.Range(-10, 10);
@@ -59,8 +60,7 @@ public class EnemyController : CharacterController
     {
         _hp -= damage;
         var text = damage.ToString();
-        MMF_FloatingText floatingText = _myPlayer.GetFeedbackOfType<MMF_FloatingText>();
-        floatingText.Value = text;
+        _floatingText.Value = text;
         _myPlayer.PlayFeedbacks(this.transform.position, damage);
         _hpController.ShowHp(_hp, _maxhp);
         if ( _hp <= 0)
