@@ -2,6 +2,7 @@
 using Controller.LoadData;
 using Core.Pool;
 using jinLab.Model;
+using System.Collections;
 using System.Linq.Expressions;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -14,7 +15,8 @@ public class BulletController : MoveController
     private float _countTimeDamage;
     private float _bouncesMax;
     private float _PenetrationMax;
-    private string _name;
+    private Transform _lastCollisionTransform;
+    private Coroutine _disableTimerCoroutine;
    
 
     public void InitilizerData(float speedData, float damageData, float timeData, float bounceData, float penetration, float timeDamage)
@@ -25,7 +27,14 @@ public class BulletController : MoveController
         _bouncesMax = bounceData;
         _PenetrationMax = penetration;
         _timeDamage = timeDamage;
-        Invoke("DisableBullet",_time);
+        if (_disableTimerCoroutine != null) StopCoroutine(_disableTimerCoroutine);
+        _disableTimerCoroutine = StartCoroutine(DisableTimerCoroutine(_time));
+    }
+
+    private IEnumerator DisableTimerCoroutine(float time)
+    {
+        yield return new WaitForSeconds(time);
+        DisableBullet();
     }
 
     void Update()
@@ -56,11 +65,11 @@ public class BulletController : MoveController
         {
             _PenetrationMax -= 1;
             _countTimeDamage -= Time.deltaTime;
-            if (_countTimeDamage <= 0 || _name != collision.name)
+            if (_countTimeDamage <= 0 || _lastCollisionTransform != collision.transform)
             {
                 collision.transform.GetComponent<EnemyController>().TakeDamage(_damage);
                 _countTimeDamage = _timeDamage;
-                _name = collision.name;
+                _lastCollisionTransform = collision.transform;
                 CreateController.Instance.Smoke(gameObject.transform);
             }
             
